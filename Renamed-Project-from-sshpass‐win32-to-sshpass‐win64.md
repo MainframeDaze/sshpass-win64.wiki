@@ -1,0 +1,9 @@
+I originally forked and changed this code to fix a problem seen by multiple users (myself included): sshpass could not start SSH or SCP on Windows 11 (see Issue #10 opened by @pidgeon777). It looked like sshpass was hanging, when in fact it could not find/launch SSH.EXE.
+
+After digging around a bit, I realized this was a WOW64 Redirector issue: Windows 11 is only 64-bit. The WOW64 redirector applies to 32-bit apps (like sshpass-win32) run on 64-bit systems. It shuffles certain directory names so that the 32-bit versions of Windows executables comes into play while hiding the 64-bit apps. While one can toggle the WOW64 redirector on and off, that risks breaking things for a 64-bit app launched by the 32-bit one.
+
+So I did a rewrite from 32-bit to 64-bit. I did this by creating a 64-bit console project fresh in VS, then copying the 32-bit code into that directory. Since VS created a CPP file with the project name (SSHPass.cpp), I simply copied the code from main.c into SSHPass.cpp and started rewriting things.
+
+At the same time. sshpass-win32 was altered to run under Unicode vs. ANSI (i.e. WCHAR instead of CHAR as native strings). While this is great, it does not solve the WOW64 redirector problem. I have merged other commits from the original project (and one contributor merged some of my project changes back as part of one of their PULLs). But the projects have become somewhat incompatible. I am not picking up the Unicode changes because that does not add any functionality that is needed for SSHPass to do its job. And I've started adding other features not found in the SourceForge version (like: allowing substring matching for -P, putting Ctrl-C behavior under cmd line control, and more recently, allowing login passwords to be saved into/pulled from Credential Manager).
+
+Because of these changes, I've renamed this repo to "sshpass-win64", and do not plan to try to merge this back into sshpass-win32.
